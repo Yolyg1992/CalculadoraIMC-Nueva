@@ -24,15 +24,12 @@ fun ResultScreen(
     imc: Double,
     onNavigateBack: () -> Unit
 ) {
-    android.util.Log.d("IMC_DEBUG", "=== RESULT SCREEN INITIALIZED ===")
-    android.util.Log.d("IMC_DEBUG", "Nombre recibido: '$nombre'")
-    android.util.Log.d("IMC_DEBUG", "IMC recibido: $imc")
-
+    // Clasificación del IMC con colores dinámicos (RETO 3)
     val (categoria, color) = when {
-        imc < 18.5 -> "Bajo peso" to Color(0xFFFF9800)
-        imc < 25.0 -> "Peso normal" to Color(0xFF4CAF50)
-        imc < 30.0 -> "Sobrepeso" to Color(0xFFFFC107)
-        else -> "Obesidad" to Color(0xFFF44336)
+        imc < 18.5 -> "Bajo peso" to Color(0xFFFF9800)  // Naranja
+        imc < 25.0 -> "Peso normal" to Color(0xFF4CAF50) // Verde
+        imc < 30.0 -> "Sobrepeso" to Color(0xFFFF9800)   // Naranja
+        else -> "Obesidad" to Color(0xFFF44336)          // Rojo
     }
 
     Column(
