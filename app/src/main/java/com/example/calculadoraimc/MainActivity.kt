@@ -43,12 +43,9 @@ fun AppNavigation() {
         composable("input") {
             InputScreen(
                 onNavigateToResult = { nombre, imc ->
-                    android.util.Log.d("IMC_DEBUG", "onNavigateToResult llamado - Nombre: $nombre, IMC: $imc")
-                    val imcFormateado = String.format(Locale.US, "%.2f", imc)
-                    android.util.Log.d("IMC_DEBUG", "IMC Formateado: $imcFormateado")
-                    android.util.Log.d("IMC_DEBUG", "Navegando a: resultado/$nombre/$imcFormateado")
+                    // Navegar con 1 SOLO decimal (como pide la tarea)
+                    val imcFormateado = String.format(Locale.US, "%.1f", imc)
                     navController.navigate("resultado/$nombre/$imcFormateado")
-                    android.util.Log.d("IMC_DEBUG", "✅ Navegación completada")
                 }
             )
         }
@@ -60,7 +57,7 @@ fun AppNavigation() {
                 navArgument("imc") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val nombre = backStackEntry.arguments?.getString("nombre") ?: ""
+            val nombre = backStackEntry.arguments?.getString("nombre") ?: "Usuario"
             val imc = backStackEntry.arguments?.getString("imc")?.toDoubleOrNull() ?: 0.0
 
             ResultScreen(
@@ -78,6 +75,6 @@ fun AppNavigation() {
 @Composable
 fun GreetingPreview() {
     CalculadoraIMCTheme {
-        Text("IMC Calculator")
+        Text("Calculadora IMC")
     }
 }
