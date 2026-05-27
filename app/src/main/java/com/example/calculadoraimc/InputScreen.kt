@@ -39,7 +39,7 @@ fun InputScreen(
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
     ) {
         Text(
-            text = "Calculadora IMC",
+            text = "Calculadora de IMC",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -50,10 +50,9 @@ fun InputScreen(
         OutlinedTextField(
             value = nombre,
             onValueChange = { nombre = it },
-            label = { Text("Nombre completo") },
+            label = { Text("Nombre") },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            isError = nombre.isBlank() && mensajeError != null
+            singleLine = true
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -63,20 +62,18 @@ fun InputScreen(
             onValueChange = { peso = it },
             label = { Text("Peso (kg)") },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            isError = mensajeError != null
+            singleLine = true
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-         OutlinedTextField(
-             value = altura,
-             onValueChange = { altura = it },
-             label = { Text("Altura (cm)") },
-             modifier = Modifier.fillMaxWidth(),
-             singleLine = true,
-             isError = mensajeError != null
-         )
+        OutlinedTextField(
+            value = altura,
+            onValueChange = { altura = it },
+            label = { Text("Altura (m)") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
 
         if (mensajeError != null) {
             Spacer(modifier = Modifier.height(8.dp))
@@ -94,28 +91,22 @@ fun InputScreen(
                 val pesoValido = peso.toDoubleOrNull()
                 val alturaValida = altura.toDoubleOrNull()
 
-                android.util.Log.d("IMC_DEBUG", "Botón presionado - Nombre: '$nombre', Peso: '$peso', Altura: '$altura'")
-                android.util.Log.d("IMC_DEBUG", "Valores parseados - Peso: $pesoValido, Altura: $alturaValida")
-
-                if (nombre.isBlank()) {
-                    mensajeError = "Por favor, ingresa tu nombre"
-                    android.util.Log.d("IMC_DEBUG", "Error: Nombre en blanco")
-                } else if (pesoValido == null || pesoValido <= 0) {
-                    mensajeError = "Por favor, ingresa un peso valido mayor a 0 kg"
-                    android.util.Log.d("IMC_DEBUG", "Error: Peso inválido")
-                } else if (alturaValida == null || alturaValida <= 0) {
-                    mensajeError = "Por favor, ingresa una altura válida mayor a 0 cm"
-                    android.util.Log.d("IMC_DEBUG", "Error: Altura inválida")
-                } else {
-                    mensajeError = null
-                    // Convertir altura de centímetros a metros
-                    val alturaEnMetros = alturaValida / 100.0
-                    val imcCalculado = pesoValido / (alturaEnMetros * alturaEnMetros)
-
-                    android.util.Log.d("IMC_DEBUG", "✅ VALIDACIÓN OK - IMC: $imcCalculado")
-                    android.util.Log.d("IMC_DEBUG", "Navegando a: resultado/$nombre/$imcCalculado")
-
-                    onNavigateToResult(nombre, imcCalculado)
+                when {
+                    nombre.isBlank() -> {
+                        mensajeError = "Por favor, ingresa un nombre"
+                    }
+                    pesoValido == null || pesoValido <= 0 -> {
+                        mensajeError = "Por favor, ingresa un peso válido (> 0 kg)"
+                    }
+                    alturaValida == null || alturaValida <= 0 -> {
+                        mensajeError = "Por favor, ingresa una altura válida (> 0 m)"
+                    }
+                    else -> {
+                        mensajeError = null
+                        // Fórmula correcta: peso / (altura * altura) con altura en METROS
+                        val imcCalculado = pesoValido / (alturaValida * alturaValida)
+                        onNavigateToResult(nombre, imcCalculado)
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth()
